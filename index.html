@@ -94,10 +94,24 @@
     body.theme-light .theme-todo-card .bg-indigo-900\/60,
     body.theme-light .theme-todo-card .bg-indigo-900\/40 { background-color: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
     body.theme-light .theme-todo-card select { background-color: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+
+    /* Interactive Tour Spotlight */
+    .tour-spotlight {
+      position: relative;
+      z-index: 60 !important;
+      box-shadow: 0 0 0 3px #6366f1, 0 0 22px rgba(16, 185, 129, 0.75) !important;
+      border-radius: 14px;
+      animation: tourPulse 1.5s infinite;
+    }
+    #bottom-nav-pill.tour-spotlight {
+      position: fixed !important;
+      border-radius: 9999px !important;
+    }
+    @keyframes tourPulse {
+      0%, 100% { box-shadow: 0 0 0 3px #6366f1, 0 0 16px rgba(16, 185, 129, 0.6); }
+      50% { box-shadow: 0 0 0 5px #34d399, 0 0 28px rgba(99, 102, 241, 0.9); }
+    }
   </style>
-  <meta name="theme-color" content="#090d16">
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body class="theme-dark min-h-screen flex flex-col antialiased overflow-x-hidden">
 
@@ -145,6 +159,18 @@
   <!-- Notification Toast -->
   <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
+  <!-- WHAT'S NEW UPDATE BANNER -->
+  <div id="whats-new-banner" class="fixed top-16 left-3 right-3 sm:left-auto sm:right-4 z-50 sm:max-w-sm bg-slate-900 text-white border border-emerald-500/40 rounded-2xl p-3.5 shadow-2xl hidden">
+    <div class="flex items-start gap-2.5 text-xs">
+      <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold text-[10px] flex-shrink-0" id="whats-new-version-badge">v1.2</span>
+      <div class="flex-1 space-y-1.5">
+        <div class="font-bold text-white">Mindatory Updated!</div>
+        <p id="whats-new-text" class="text-[11px] text-slate-300 leading-relaxed"></p>
+      </div>
+      <button id="whats-new-dismiss-btn" class="text-xs font-bold text-emerald-400 hover:text-emerald-300 px-2 py-1 rounded-lg bg-emerald-500/10 flex-shrink-0">Got it</button>
+    </div>
+  </div>
+
   <!-- MAIN VIEW CONTAINER (FOCUSED SINGLE-SCREEN FLOW) -->
   <main class="flex-1 max-w-4xl w-full mx-auto p-3 sm:p-6 pb-24 space-y-5">
 
@@ -189,6 +215,10 @@
           <div class="flex items-center gap-2 flex-wrap">
             <input type="date" id="revision-date-picker" class="bg-white border border-slate-300 rounded-xl text-xs font-semibold px-2.5 py-1.5 text-slate-800">
             <button id="rev-filter-today-btn" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl font-semibold transition">Today</button>
+            <button id="open-club-revisions-btn" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl font-semibold transition flex items-center gap-1" title="Club multiple topics to revise together or edit a revision date">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+              Club / Edit
+            </button>
           </div>
         </div>
 
@@ -397,12 +427,20 @@
     <!-- ================= SCREEN 5: MASTER CLASS DIRECTORY ================= -->
     <div id="page-directory-view" class="space-y-5 hidden">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-5 space-y-5">
-          <section class="theme-surface bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-            <h2 class="text-sm font-bold text-slate-900 mb-3">Add Class to Curriculum</h2>
+        <div class="lg:col-span-5 space-y-4">
+          <section class="theme-surface bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-slate-900">Add or Import Classes</h2>
+              <div class="inline-flex bg-slate-100 p-1 rounded-xl text-[11px]">
+                <button type="button" id="dir-mode-single" class="dir-mode-btn px-2.5 py-1 rounded-lg font-semibold bg-indigo-600 text-white transition">Single</button>
+                <button type="button" id="dir-mode-file" class="dir-mode-btn px-2.5 py-1 rounded-lg font-medium text-slate-600 transition">PDF / CSV</button>
+                <button type="button" id="dir-mode-paste" class="dir-mode-btn px-2.5 py-1 rounded-lg font-medium text-slate-600 transition">Paste</button>
+              </div>
+            </div>
+
+            <!-- MODE A: SINGLE CLASS -->
             <form id="add-class-form" class="space-y-3">
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Module Format</label>
                 <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
                   <label class="cursor-pointer">
                     <input type="radio" name="class-format" value="recorded" checked class="peer sr-only" id="format-recorded">
@@ -416,31 +454,31 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
-                  <label for="class-subject" class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Subject</label>
-                  <input type="text" id="class-subject" placeholder="e.g. Operating Systems" required class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2">
+                  <label for="class-subject" class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Subject</label>
+                  <input type="text" id="class-subject" placeholder="e.g. Financial Reporting" required class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2">
                 </div>
                 <div>
-                  <label for="class-topic" class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Topic</label>
-                  <input type="text" id="class-topic" placeholder="e.g. Memory Paging" required class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2">
+                  <label for="class-topic" class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Topic</label>
+                  <input type="text" id="class-topic" placeholder="e.g. Financial Instruments" required class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2">
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label for="class-date" class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Study Date</label>
+                  <label for="class-date" class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Study Date</label>
                   <input type="date" id="class-date" required class="w-full text-xs rounded-lg border border-slate-300 px-2 py-2 bg-white">
                 </div>
                 <div>
-                  <label for="class-duration" class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Duration (hrs)</label>
+                  <label for="class-duration" class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Duration (hrs)</label>
                   <input type="number" step="0.25" min="0.25" max="24" id="class-duration" value="1.5" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2">
                 </div>
               </div>
               <div id="live-time-fields" class="grid grid-cols-2 gap-2 hidden">
                 <div>
-                  <label for="live-start-time" class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Live Start</label>
+                  <label for="live-start-time" class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Live Start</label>
                   <input type="time" id="live-start-time" value="10:00" class="w-full text-xs rounded-lg border border-slate-300 px-2 py-2">
                 </div>
                 <div>
-                  <label for="live-platform-input" class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Platform</label>
+                  <label for="live-platform-input" class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Platform</label>
                   <select id="live-platform-input" class="w-full text-xs rounded-lg border border-slate-300 px-2 py-2 bg-white">
                     <option value="Google Meet">Google Meet</option>
                     <option value="Zoom">Zoom</option>
@@ -450,61 +488,62 @@
                 </div>
               </div>
               <div>
-                <label for="class-link" class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Link</label>
+                <label for="class-link" class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Link (optional)</label>
                 <input type="url" id="class-link" placeholder="https://..." class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 font-mono">
               </div>
               <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-4 rounded-xl transition">Add to Curriculum</button>
             </form>
-          </section>
 
-          <section class="theme-surface bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
-            <div>
-              <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Upload PDF Syllabus / Schedule</h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">Extract chapters from a PDF and import them—or mark them Already Done right away.</p>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label for="pdf-default-subject" class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Subject Name</label>
-                <input type="text" id="pdf-default-subject" placeholder="e.g. Financial Reporting" class="w-full text-xs rounded-lg border border-slate-300 px-2.5 py-1.5">
+            <!-- MODE B: UNIFIED PDF / CSV IMPORT -->
+            <div id="dir-panel-file" class="space-y-3 hidden">
+              <p class="text-[11px] text-slate-500">Upload a <strong>PDF</strong> or <strong>CSV</strong> schedule. Class hours (e.g. <code>2.5 hrs</code>, <code>1h 30m</code>, <code>02:15:00</code>) are read automatically.</p>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="pdf-default-subject" class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Default Subject</label>
+                  <input type="text" id="pdf-default-subject" placeholder="e.g. Financial Reporting" class="w-full text-xs rounded-lg border border-slate-300 px-2.5 py-1.5">
+                </div>
+                <div>
+                  <label for="pdf-default-duration" class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Fallback Hrs</label>
+                  <input type="number" id="pdf-default-duration" step="0.25" min="0.25" max="12" value="1.5" class="w-full text-xs rounded-lg border border-slate-300 px-2.5 py-1.5">
+                </div>
               </div>
-              <div>
-                <label for="pdf-default-duration" class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Hrs / Class</label>
-                <input type="number" id="pdf-default-duration" step="0.25" min="0.25" max="12" value="1.5" class="w-full text-xs rounded-lg border border-slate-300 px-2.5 py-1.5">
-              </div>
-            </div>
-            <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-              <input type="checkbox" id="pdf-mark-already-done" class="rounded text-indigo-600">
-              <span>Mark imported classes as <strong>Already Done</strong> (Backlog Revision)</span>
-            </label>
-            <label class="block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-3 rounded-xl cursor-pointer transition">
-              Choose PDF File
-              <input type="file" id="pdf-upload-input" accept=".pdf,application/pdf" class="hidden">
-            </label>
-            <div id="pdf-preview-panel" class="hidden space-y-2 pt-2 border-t border-slate-200">
-              <div class="flex items-center justify-between text-[11px]">
-                <span id="pdf-preview-count" class="font-bold text-indigo-500">0 lines found</span>
-                <button id="pdf-select-all-btn" type="button" class="underline text-slate-500">Toggle All</button>
-              </div>
-              <div id="pdf-preview-list" class="max-h-44 overflow-y-auto space-y-1 text-xs bg-slate-50 p-2 rounded-xl border border-slate-200"></div>
-              <button id="pdf-confirm-import-btn" type="button" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2 rounded-xl transition">Import Selected Classes</button>
-            </div>
-          </section>
-
-          <section class="theme-surface bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-1.5">Bulk Upload Topics</h3>
-            <p class="text-[11px] text-slate-500 mb-2">Paste: <code class="bg-slate-100 text-purple-700 px-1 py-0.5 rounded font-mono text-[10px]">Subject, Topic, Hours, Date</code></p>
-            <textarea id="bulk-input" rows="3" placeholder="Database Systems, Query Optimization, 2.0, 2026-11-12" class="w-full text-xs font-mono rounded-lg border border-slate-300 p-2.5 mb-2"></textarea>
-            <button id="import-btn" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs py-2 px-3 rounded-xl transition">Import Classes</button>
-          </section>
-
-          <section class="theme-surface bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">Data Backup & Portability</h3>
-            <div class="flex items-center gap-2">
-              <button id="export-json-btn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2 px-3 rounded-xl border border-slate-300">Export JSON</button>
-              <label class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2 px-3 rounded-xl border border-slate-300 text-center cursor-pointer">
-                Restore JSON
-                <input type="file" id="import-json-file" accept=".json" class="hidden">
+              <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                <input type="checkbox" id="pdf-mark-already-done" class="rounded text-indigo-600">
+                <span>Mark imported classes as <strong>Already Done</strong> (Backlog)</span>
               </label>
+              <label class="block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-3 rounded-xl cursor-pointer transition">
+                Choose PDF or CSV File
+                <input type="file" id="pdf-upload-input" accept=".pdf,.csv,application/pdf,text/csv" class="hidden">
+              </label>
+              <div id="pdf-preview-panel" class="hidden space-y-2 pt-2 border-t border-slate-200">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span id="pdf-preview-count" class="font-bold text-indigo-500">0 lines found</span>
+                  <button id="pdf-select-all-btn" type="button" class="underline text-slate-500">Toggle All</button>
+                </div>
+                <div id="pdf-preview-list" class="max-h-48 overflow-y-auto space-y-1 text-xs bg-slate-50 p-2 rounded-xl border border-slate-200"></div>
+                <button id="pdf-confirm-import-btn" type="button" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2 rounded-xl transition">Import Selected Classes</button>
+              </div>
+            </div>
+
+            <!-- MODE C: PASTE BULK -->
+            <div id="dir-panel-paste" class="space-y-3 hidden">
+              <p class="text-[11px] text-slate-500">
+                Paste one per line: <code class="bg-slate-100 text-purple-700 px-1 py-0.5 rounded font-mono text-[10px]">Subject, Topic, Hours, Date</code>
+              </p>
+              <textarea id="bulk-input" rows="4" placeholder="Financial Reporting, Financial Instruments, 2.5, 2026-11-27" class="w-full text-xs font-mono rounded-lg border border-slate-300 p-2.5"></textarea>
+              <button id="import-btn" type="button" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-3 rounded-xl transition">Import Pasted Classes</button>
+            </div>
+
+            <!-- COMPACT BACKUP BAR -->
+            <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-semibold text-slate-500">Backup:</span>
+              <div class="flex items-center gap-2">
+                <button id="export-json-btn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-1 px-2.5 rounded-lg border border-slate-300 transition">Export JSON</button>
+                <label class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-1 px-2.5 rounded-lg border border-slate-300 cursor-pointer transition">
+                  Restore JSON
+                  <input type="file" id="import-json-file" accept=".json" class="hidden">
+                </label>
+              </div>
             </div>
           </section>
         </div>
@@ -529,9 +568,10 @@
                   <input type="number" id="dir-range-to" min="1" placeholder="10" class="w-12 text-center text-xs rounded-lg border border-slate-300 py-1 px-1">
                   <button id="dir-select-range-btn" class="text-[11px] bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-2 py-1 rounded-lg transition">Select</button>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <button id="dir-select-pending-btn" class="text-[11px] text-indigo-500 hover:underline font-semibold">Select All</button>
                   <button id="dir-mark-done-btn" class="text-[11px] bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-2.5 py-1 rounded-lg transition">Mark Already Done</button>
+                  <button id="dir-clear-all-btn" class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold px-2.5 py-1 rounded-lg transition" title="Remove all syllabus classes from Master Directory">Clear All</button>
                 </div>
               </div>
             </div>
@@ -762,8 +802,8 @@
   </div>
 
   <!-- ================= MODAL: FIRST-TIME INTERACTIVE APP TOUR ================= -->
-  <div id="app-tour-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 hidden">
-    <div class="bg-slate-900 text-white rounded-3xl shadow-2xl max-w-md w-full p-5 border border-indigo-500/40 space-y-4">
+  <div id="app-tour-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] z-50 flex items-end justify-center p-3 pb-24 sm:p-6 pointer-events-none hidden">
+    <div id="app-tour-card" class="pointer-events-auto bg-slate-900 text-white rounded-3xl shadow-2xl max-w-md w-full p-4 sm:p-5 border border-indigo-500/50 space-y-3">
       <div class="flex items-center justify-between">
         <span class="text-xs font-extrabold tracking-tight text-indigo-300 mr-2">Mindatory</span><span id="tour-step-badge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Step 1 of 6</span>
         <button id="tour-skip-btn" class="text-xs text-slate-400 hover:text-white font-semibold">Skip Tour</button>
@@ -976,6 +1016,63 @@
 
       <div class="text-[11px] text-slate-400 text-center pt-1">
         Only Green rating advances the chain to the next interval.
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CONFIRM CLEAR ALL SYLLABUS ================= -->
+  <div id="clear-syllabus-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="theme-surface bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200 space-y-4">
+      <div class="space-y-1">
+        <h3 class="font-bold text-slate-900 text-sm">Clear All Syllabus Classes?</h3>
+        <p id="clear-syllabus-modal-text" class="text-xs text-slate-500 leading-relaxed">
+          This removes all syllabus classes from Master Directory and clears your pending Today's To-Do targets for them. Your Spaced Revision logs will stay untouched unless you use Clear Logs in Settings.
+        </p>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="clear-syllabus-cancel-btn" type="button" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-2 rounded-xl border border-slate-200 transition">Cancel</button>
+        <button id="clear-syllabus-confirm-btn" type="button" class="text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl shadow-sm transition">Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CLUB / MERGE OR EDIT SPACED REVISIONS ================= -->
+  <div id="club-revisions-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="theme-surface bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="font-bold text-slate-900 text-sm">Club Topics / Edit Revision Date</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">Select 2+ topics (e.g., a chapter studied over 5 days) to merge into one same-day revision, or pick 1 topic to reschedule/rename it.</p>
+        </div>
+        <button id="club-modal-close-btn" class="text-slate-400 hover:text-slate-600 text-lg font-bold leading-none">&times;</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <select id="club-subject-filter" class="text-xs font-semibold rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white">
+          <option value="ALL">All Subjects</option>
+        </select>
+        <div class="flex items-center gap-2">
+          <span id="club-selected-count" class="text-[11px] font-bold text-indigo-600">0 selected</span>
+          <button id="club-select-all-btn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:underline">Select All</button>
+        </div>
+      </div>
+
+      <div id="club-topics-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+
+      <div class="space-y-3 pt-2 border-t border-slate-100">
+        <div>
+          <label for="club-topic-name-input" class="block text-[11px] font-bold text-slate-700 mb-1">Revision Topic Name</label>
+          <input type="text" id="club-topic-name-input" placeholder="e.g., Chapter 4: Audit Risk (Days 1–5)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium text-slate-800 bg-white">
+        </div>
+        <div>
+          <label for="club-target-date-input" class="block text-[11px] font-bold text-slate-700 mb-1">Revise Together On Date</label>
+          <input type="date" id="club-target-date-input" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 bg-white">
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="club-cancel-btn" type="button" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-2 rounded-xl border border-slate-200 transition">Cancel</button>
+        <button id="club-confirm-btn" type="button" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl shadow-sm transition">Save Changes</button>
       </div>
     </div>
   </div>
@@ -2284,7 +2381,8 @@ widget.presentMedium();`;
               lastRevisionDate: log.lastRevisionDate || log.dateOfStudy,
               dateOfStudy: log.dateOfStudy,
               isOverdue: log.nextScheduledDate < today,
-              history: log.history || []
+              history: log.history || [],
+              mergedTopics: log.mergedTopics || null
             });
           } else if (log.nextScheduledDate < today) {
             overdueCount++;
@@ -2319,7 +2417,8 @@ widget.presentMedium();`;
               lastRevisionDate: log.lastRevisionDate || log.dateOfStudy,
               dateOfStudy: log.dateOfStudy,
               isOverdue: true,
-              history: log.history || []
+              history: log.history || [],
+              mergedTopics: log.mergedTopics || null
             });
           }
         });
@@ -2355,10 +2454,12 @@ widget.presentMedium();`;
                 ${item.stageLabel}
               </span>
               <span class="font-bold text-slate-800 text-xs">${item.subject}</span>
+              ${item.mergedTopics && item.mergedTopics.length > 1 ? `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Clubbed (${item.mergedTopics.length} topics)</span>` : ''}
               ${item.isOverdue ? '<span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">Overdue from ' + formatShortDate(item.scheduledDate) + '</span>' : ''}
             </div>
 
             <h4 class="font-bold text-slate-900 text-sm">${item.topic}</h4>
+            ${item.mergedTopics && item.mergedTopics.length > 1 ? `<p class="text-[11px] text-slate-500 leading-snug"><span class="font-semibold text-slate-600">Includes:</span> ${item.mergedTopics.map(t => String(t).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))).join(', ')}</p>` : ''}
             
             <div class="text-[11px] text-slate-500 flex items-center gap-2 flex-wrap">
               <span>Last Reviewed on: <strong>${formatDateDisplay(item.lastRevisionDate)}</strong></span>
@@ -2367,7 +2468,10 @@ widget.presentMedium();`;
             </div>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button class="open-club-single-btn text-[11px] font-semibold text-slate-600 hover:text-indigo-700 bg-slate-100 hover:bg-indigo-50 border border-slate-200 px-2.5 py-1.5 rounded-xl transition" data-log-id="${item.logId}" title="Reschedule, rename, or club with other topics">
+              Edit / Club
+            </button>
             ${item.scheduledDate > today ? `
               <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
                 🔒 Scheduled (${formatShortDate(item.scheduledDate)})
@@ -2508,7 +2612,212 @@ widget.presentMedium();`;
       if (btn) {
         const logId = btn.getAttribute('data-log-id');
         openRetentionModal(logId);
+        return;
       }
+      const editBtn = e.target.closest('.open-club-single-btn');
+      if (editBtn) {
+        openClubRevisionsModal(editBtn.getAttribute('data-log-id'));
+      }
+    });
+
+    // ================= CLUB / MERGE & EDIT REVISION DATE MODAL =================
+    let clubSelectedIds = new Set();
+
+    function _escHtml(str) {
+      return String(str == null ? '' : str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function updateClubModalSummary() {
+      const count = clubSelectedIds.size;
+      document.getElementById('club-selected-count').textContent = `${count} selected`;
+      const nameInput = document.getElementById('club-topic-name-input');
+      const confirmBtn = document.getElementById('club-confirm-btn');
+      if (count === 0) {
+        confirmBtn.textContent = 'Save Changes';
+        confirmBtn.disabled = true;
+        confirmBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else if (count === 1) {
+        const onlyLog = revisionLogs.find(l => clubSelectedIds.has(l.id));
+        if (onlyLog && !nameInput.dataset.userEdited) {
+          nameInput.value = onlyLog.topic || '';
+        }
+        confirmBtn.textContent = 'Update Revision';
+        confirmBtn.disabled = false;
+        confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      } else {
+        const chosen = revisionLogs.filter(l => clubSelectedIds.has(l.id));
+        if (!nameInput.dataset.userEdited && chosen.length > 0) {
+          nameInput.value = `${chosen[0].topic} (+${chosen.length - 1} clubbed)`;
+        }
+        confirmBtn.textContent = `Club ${count} Topics`;
+        confirmBtn.disabled = false;
+        confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function renderClubModalList() {
+      const list = document.getElementById('club-topics-list');
+      const filterSubj = document.getElementById('club-subject-filter').value || 'ALL';
+      const activeLogs = revisionLogs
+        .filter(l => !l.isMastered && l.nextScheduledDate)
+        .filter(l => filterSubj === 'ALL' || l.subject === filterSubj)
+        .sort((a, b) => (a.nextScheduledDate || '').localeCompare(b.nextScheduledDate || ''));
+
+      if (activeLogs.length === 0) {
+        list.innerHTML = `<div class="text-center py-6 text-xs text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">No active revision topics found${filterSubj !== 'ALL' ? ' for this subject' : ''}.</div>`;
+        updateClubModalSummary();
+        return;
+      }
+
+      list.innerHTML = activeLogs.map(log => {
+        const checked = clubSelectedIds.has(log.id) ? 'checked' : '';
+        const cfg = STAGE_CONFIGS[log.currentStage] || STAGE_CONFIGS[0];
+        const clubCount = (log.mergedTopics && log.mergedTopics.length > 1) ? ` • ${log.mergedTopics.length} clubbed` : '';
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 cursor-pointer bg-white transition">
+            <input type="checkbox" class="club-topic-cb mt-0.5 w-4 h-4 rounded accent-emerald-600 flex-shrink-0" value="${_escHtml(log.id)}" ${checked}>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">${_escHtml(cfg.label)}</span>
+                <span class="text-[11px] font-bold text-slate-700">${_escHtml(log.subject)}</span>
+                <span class="text-[10px] text-slate-500">${formatShortDate(log.nextScheduledDate)}${clubCount}</span>
+              </div>
+              <div class="text-xs font-semibold text-slate-900 mt-0.5 truncate">${_escHtml(log.topic)}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      updateClubModalSummary();
+    }
+
+    function openClubRevisionsModal(preselectId = null) {
+      clubSelectedIds = new Set();
+      if (preselectId) clubSelectedIds.add(preselectId);
+
+      const subjSel = document.getElementById('club-subject-filter');
+      const subjects = Array.from(new Set(revisionLogs.filter(l => !l.isMastered && l.nextScheduledDate).map(l => l.subject))).sort();
+      subjSel.innerHTML = `<option value="ALL">All Subjects</option>` + subjects.map(s => `<option value="${_escHtml(s)}">${_escHtml(s)}</option>`).join('');
+
+      const nameInput = document.getElementById('club-topic-name-input');
+      nameInput.value = '';
+      delete nameInput.dataset.userEdited;
+
+      const preLog = preselectId ? revisionLogs.find(l => l.id === preselectId) : null;
+      const defaultDate = (preLog && preLog.nextScheduledDate) || document.getElementById('revision-date-picker').value || getTodayDateString();
+      document.getElementById('club-target-date-input').value = defaultDate;
+
+      renderClubModalList();
+      document.getElementById('club-revisions-modal').classList.remove('hidden');
+    }
+
+    function closeClubRevisionsModal() {
+      document.getElementById('club-revisions-modal').classList.add('hidden');
+    }
+
+    document.getElementById('open-club-revisions-btn').addEventListener('click', () => openClubRevisionsModal(null));
+    document.getElementById('club-modal-close-btn').addEventListener('click', closeClubRevisionsModal);
+    document.getElementById('club-cancel-btn').addEventListener('click', closeClubRevisionsModal);
+    document.getElementById('club-subject-filter').addEventListener('change', renderClubModalList);
+    document.getElementById('club-topic-name-input').addEventListener('input', (e) => {
+      e.target.dataset.userEdited = '1';
+    });
+
+    document.getElementById('club-topics-list').addEventListener('change', (e) => {
+      if (!e.target.classList.contains('club-topic-cb')) return;
+      if (e.target.checked) clubSelectedIds.add(e.target.value);
+      else clubSelectedIds.delete(e.target.value);
+      updateClubModalSummary();
+    });
+
+    document.getElementById('club-select-all-btn').addEventListener('click', () => {
+      const cbs = Array.from(document.querySelectorAll('.club-topic-cb'));
+      const allChecked = cbs.length > 0 && cbs.every(c => c.checked);
+      cbs.forEach(c => {
+        c.checked = !allChecked;
+        if (c.checked) clubSelectedIds.add(c.value);
+        else clubSelectedIds.delete(c.value);
+      });
+      updateClubModalSummary();
+    });
+
+    document.getElementById('club-confirm-btn').addEventListener('click', () => {
+      const chosen = revisionLogs.filter(l => clubSelectedIds.has(l.id));
+      if (chosen.length === 0) {
+        showToast('Select at least one revision topic first.', 'warning');
+        return;
+      }
+      const targetDate = document.getElementById('club-target-date-input').value || getTodayDateString();
+      const customName = (document.getElementById('club-topic-name-input').value || '').trim();
+
+      if (chosen.length === 1) {
+        const log = chosen[0];
+        if (customName) log.topic = customName;
+        log.nextScheduledDate = targetDate;
+        isShowingOnlyOverdue = false;
+        document.getElementById('revision-date-picker').value = targetDate;
+        saveData();
+        renderDateDrivenSpacedRevisions();
+        renderMonthlyRevisionCalendar();
+        renderDayUtilizationAndSubjectBreakdown();
+        calculateAndRenderEstimatedCompletion();
+        closeClubRevisionsModal();
+        showToast(`Revision updated for ${formatShortDate(targetDate)}.`, 'success');
+        return;
+      }
+
+      // Merge 2+ revision topics into a single combined entry
+      const uniqueSubjects = Array.from(new Set(chosen.map(l => l.subject)));
+      const mergedSubject = uniqueSubjects.length === 1
+        ? uniqueSubjects[0]
+        : (uniqueSubjects.length === 2 ? uniqueSubjects.join(' • ') : `${uniqueSubjects[0]} +${uniqueSubjects.length - 1}`);
+
+      const mergedTopicsList = [];
+      chosen.forEach(l => {
+        const items = (Array.isArray(l.mergedTopics) && l.mergedTopics.length > 0) ? l.mergedTopics : [l.topic];
+        items.forEach(t => {
+          if (t && !mergedTopicsList.includes(t)) mergedTopicsList.push(t);
+        });
+      });
+
+      const mergedHistory = [];
+      chosen.forEach(l => {
+        (l.history || []).forEach(h => mergedHistory.push({ ...h }));
+      });
+      mergedHistory.sort((a, b) => String(a.actualDate || '').localeCompare(String(b.actualDate || '')));
+
+      const minStage = Math.min(...chosen.map(l => typeof l.currentStage === 'number' ? l.currentStage : 0));
+      const earliestStudy = chosen.map(l => l.dateOfStudy).filter(Boolean).sort()[0] || targetDate;
+      const latestRev = chosen.map(l => l.lastRevisionDate || l.dateOfStudy).filter(Boolean).sort().pop() || earliestStudy;
+
+      const combinedLog = {
+        id: 'rev_club_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        subject: mergedSubject,
+        topic: customName || `${chosen[0].topic} (+${chosen.length - 1} clubbed)`,
+        mergedTopics: mergedTopicsList,
+        currentStage: minStage,
+        dateOfStudy: earliestStudy,
+        lastRevisionDate: latestRev,
+        nextScheduledDate: targetDate,
+        isMastered: false,
+        history: mergedHistory
+      };
+
+      const removeSet = new Set(chosen.map(l => l.id));
+      revisionLogs = revisionLogs.filter(l => !removeSet.has(l.id));
+      revisionLogs.push(combinedLog);
+
+      isShowingOnlyOverdue = false;
+      document.getElementById('revision-date-picker').value = targetDate;
+      saveData();
+      renderDateDrivenSpacedRevisions();
+      renderMonthlyRevisionCalendar();
+      renderDayUtilizationAndSubjectBreakdown();
+      calculateAndRenderEstimatedCompletion();
+      closeClubRevisionsModal();
+      showToast(`Clubbed ${chosen.length} topics to revise together on ${formatShortDate(targetDate)}!`, 'success');
     });
 
     // Session Start & Finish Modal
@@ -3572,61 +3881,143 @@ widget.presentMedium();`;
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
+    // Master Directory Add/Import Mode Toggle (Single | PDF / CSV | Paste)
+    function switchDirMode(mode) {
+      document.getElementById('add-class-form').classList.toggle('hidden', mode !== 'single');
+      document.getElementById('dir-panel-file').classList.toggle('hidden', mode !== 'file');
+      document.getElementById('dir-panel-paste').classList.toggle('hidden', mode !== 'paste');
+      const map = { single: 'dir-mode-single', file: 'dir-mode-file', paste: 'dir-mode-paste' };
+      Object.entries(map).forEach(([k, id]) => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.className = k === mode
+            ? 'dir-mode-btn px-2.5 py-1 rounded-lg font-semibold bg-indigo-600 text-white transition'
+            : 'dir-mode-btn px-2.5 py-1 rounded-lg font-medium text-slate-600 transition';
+        }
+      });
+    }
+    document.getElementById('dir-mode-single').addEventListener('click', () => switchDirMode('single'));
+    document.getElementById('dir-mode-file').addEventListener('click', () => switchDirMode('file'));
+    document.getElementById('dir-mode-paste').addEventListener('click', () => switchDirMode('paste'));
+
     document.getElementById('pdf-upload-input').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      if (typeof pdfjsLib === 'undefined') {
-        showToast('PDF reader library is still loading. Please try again in a moment.', 'warning');
-        return;
-      }
+      const isCsv = file.name.toLowerCase().endsWith('.csv') || file.type === 'text/csv';
       try {
-        showToast('Reading PDF pages...', 'info');
-        const arrayBuffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        const rawLines = [];
-        for (let p = 1; p <= pdf.numPages; p++) {
-          const page = await pdf.getPage(p);
-          const textContent = await page.getTextContent();
-          const items = [...textContent.items].sort((a, b) => {
-            const ay = a.transform ? a.transform[5] : 0;
-            const by = b.transform ? b.transform[5] : 0;
-            if (Math.abs(by - ay) > 4) return by - ay;
-            const ax = a.transform ? a.transform[4] : 0;
-            const bx = b.transform ? b.transform[4] : 0;
-            return ax - bx;
-          });
-          let currentLine = '';
-          let lastY = null;
-          items.forEach(item => {
-            const y = item.transform ? Math.round(item.transform[5]) : null;
-            if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
-              if (currentLine.trim()) rawLines.push(currentLine.trim());
-              currentLine = item.str;
-            } else {
-              currentLine += (currentLine && item.str ? ' ' : '') + item.str;
-            }
-            lastY = y;
-          });
-          if (currentLine.trim()) rawLines.push(currentLine.trim());
+        let rawLines = [];
+        if (isCsv) {
+          const text = await file.text();
+          rawLines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+          if (rawLines.length > 0 && /subject|topic|duration|hours/i.test(rawLines[0])) {
+            rawLines.shift();
+          }
+        } else {
+          if (typeof pdfjsLib === 'undefined') {
+            showToast('PDF reader library is still loading. Please try again in a moment.', 'warning');
+            return;
+          }
+          showToast('Reading PDF pages...', 'info');
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const textContent = await page.getTextContent();
+            const items = [...textContent.items].sort((a, b) => {
+              const ay = a.transform ? a.transform[5] : 0;
+              const by = b.transform ? b.transform[5] : 0;
+              if (Math.abs(by - ay) > 4) return by - ay;
+              const ax = a.transform ? a.transform[4] : 0;
+              const bx = b.transform ? b.transform[4] : 0;
+              return ax - bx;
+            });
+            let currentLine = '';
+            let lastY = null;
+            items.forEach(item => {
+              const y = item.transform ? Math.round(item.transform[5]) : null;
+              if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
+                if (currentLine.trim()) rawLines.push(currentLine.trim());
+                currentLine = item.str;
+              } else {
+                currentLine += (currentLine && item.str ? ' ' : '') + item.str;
+              }
+              lastY = y;
+            });
+            if (currentLine.trim()) rawLines.push(currentLine.trim());
+          }
+        }
+
+        const defaultDurVal = parseFloat(document.getElementById('pdf-default-duration').value) || 1.5;
+
+        function extractDurationFromLine(line, fallbackDur) {
+          // 1. HH:MM:SS (e.g. 01:30:00 or 2:15:00)
+          let m = line.match(/\b(\d{1,2}):(\d{2}):(\d{2})\b/);
+          if (m) {
+            const hrs = parseInt(m[1], 10) + parseInt(m[2], 10) / 60 + parseInt(m[3], 10) / 3600;
+            if (hrs > 0 && hrs <= 24) return { hours: parseFloat(hrs.toFixed(2)), matched: m[0] };
+          }
+          // 2. Xh Ym / X hrs Y mins
+          m = line.match(/\b(\d+(?:\.\d+)?)\s*(?:hrs?|hours?|h)\s*(\d+)\s*(?:mins?|minutes?|m)\b/i);
+          if (m) {
+            const hrs = parseFloat(m[1]) + parseInt(m[2], 10) / 60;
+            if (hrs > 0 && hrs <= 24) return { hours: parseFloat(hrs.toFixed(2)), matched: m[0] };
+          }
+          // 3. X hrs / X hr / X hours / Xh
+          m = line.match(/\b(\d+(?:\.\d+)?)\s*(?:hrs?|hours?|h)\b/i);
+          if (m) {
+            const hrs = parseFloat(m[1]);
+            if (hrs > 0 && hrs <= 24) return { hours: parseFloat(hrs.toFixed(2)), matched: m[0] };
+          }
+          // 4. X mins / X min / X minutes
+          m = line.match(/\b(\d+(?:\.\d+)?)\s*(?:mins?|minutes?)\b/i);
+          if (m) {
+            const hrs = parseFloat(m[1]) / 60;
+            if (hrs > 0 && hrs <= 24) return { hours: parseFloat(hrs.toFixed(2)), matched: m[0] };
+          }
+          // 5. H:MM (without AM/PM, e.g. 1:45 or 02:30)
+          m = line.match(/(?:^|[\s(\[|\-])(\d{1,2}):(\d{2})(?![\d:]|\s*(?:am|pm))\b/i);
+          if (m) {
+            const hrs = parseInt(m[1], 10) + parseInt(m[2], 10) / 60;
+            if (hrs > 0 && hrs <= 12) return { hours: parseFloat(hrs.toFixed(2)), matched: m[0] };
+          }
+          // 6. Trailing decimal/number column (e.g. "Topic Name 2.5")
+          m = line.match(/[\s,|\-](\d+(?:\.\d+)?)\s*$/);
+          if (m) {
+            const hrs = parseFloat(m[1]);
+            if (hrs >= 0.25 && hrs <= 12) return { hours: parseFloat(hrs.toFixed(2)), matched: m[1] };
+          }
+          return { hours: fallbackDur, matched: null };
         }
 
         parsedPdfTopics = rawLines
           .map(l => l.replace(/\s+/g, ' ').trim())
-          .filter(l => l.length >= 2 && !/^page\s*\d+(\s*of\s*\d+)?$/i.test(l) && !/^\d+$/.test(l));
+          .filter(l => l.length >= 2 && !/^page\s*\d+(\s*of\s*\d+)?$/i.test(l) && !/^\d+$/.test(l))
+          .map(l => {
+            const parsed = extractDurationFromLine(l, defaultDurVal);
+            return { raw: l, hours: parsed.hours, detected: parsed.matched !== null };
+          });
 
         if (!document.getElementById('pdf-default-subject').value.trim()) {
-          document.getElementById('pdf-default-subject').value = file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+          document.getElementById('pdf-default-subject').value = file.name.replace(/\.(pdf|csv)$/i, '').replace(/[_-]+/g, ' ').trim();
         }
 
         const listEl = document.getElementById('pdf-preview-list');
         listEl.innerHTML = '';
-        parsedPdfTopics.forEach((line, idx) => {
-          const row = document.createElement('label');
-          row.className = 'flex items-start gap-2 p-1.5 rounded hover:bg-indigo-50/40 cursor-pointer';
-          row.innerHTML = `<input type="checkbox" checked data-idx="${idx}" class="pdf-line-cb mt-0.5 rounded text-indigo-600"><span class="flex-1 leading-snug">${line}</span>`;
+        parsedPdfTopics.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2 p-1.5 rounded hover:bg-indigo-50/40';
+          row.innerHTML = `
+            <input type="checkbox" checked data-idx="${idx}" class="pdf-line-cb rounded text-indigo-600 flex-shrink-0">
+            <span class="flex-1 leading-snug text-xs">${item.raw}</span>
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <input type="number" step="0.05" min="0.1" max="24" value="${item.hours}" data-idx="${idx}" class="pdf-line-hrs w-14 text-center text-[11px] font-bold rounded border ${item.detected ? 'border-emerald-500/60 text-emerald-400' : 'border-slate-300'} px-1 py-0.5">
+              <span class="text-[10px] text-slate-400">h</span>
+            </div>
+          `;
           listEl.appendChild(row);
         });
-        document.getElementById('pdf-preview-count').textContent = `${parsedPdfTopics.length} topics detected`;
+        const detectedCount = parsedPdfTopics.filter(t => t.detected).length;
+        document.getElementById('pdf-preview-count').textContent = `${parsedPdfTopics.length} topics (${detectedCount} with hours detected)`;
         document.getElementById('pdf-preview-panel').classList.remove('hidden');
       } catch (err) {
         console.error(err);
@@ -3655,12 +4046,15 @@ widget.presentMedium();`;
 
       let count = 0;
       selectedCbs.forEach(cb => {
-        const raw = parsedPdfTopics[parseInt(cb.getAttribute('data-idx'), 10)];
-        if (!raw) return;
+        const idx = parseInt(cb.getAttribute('data-idx'), 10);
+        const item = parsedPdfTopics[idx];
+        if (!item) return;
+        const raw = item.raw;
         const parts = raw.split(',').map(p => p.trim());
         const topic = parts.length >= 2 && parts[1] ? parts[1] : raw;
         const subject = parts.length >= 2 && parts[0] && parts[0].length < 40 ? parts[0] : defaultSubject;
-        const dur = parts[2] && !isNaN(parseFloat(parts[2])) ? parseFloat(parts[2]) : defaultDur;
+        const hrsInput = document.querySelector(`.pdf-line-hrs[data-idx="${idx}"]`);
+        const dur = hrsInput && !isNaN(parseFloat(hrsInput.value)) ? parseFloat(hrsInput.value) : (item.hours || defaultDur);
 
         classes.push({
           id: 'cls_pdf_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
@@ -3735,6 +4129,35 @@ widget.presentMedium();`;
       renderBacklogRevisionSlot();
       calculateAndRenderEstimatedCompletion();
       showToast(`Marked ${count} class(es) Already Done & queued for Backlog Revision!`, 'success');
+    });
+
+    document.getElementById('dir-clear-all-btn').addEventListener('click', () => {
+      if (classes.length === 0) {
+        showToast('Master Directory is already empty.', 'info');
+        return;
+      }
+      document.getElementById('clear-syllabus-modal-text').textContent =
+        `This removes all ${classes.length} syllabus class(es) from Master Directory and clears your pending Today's To-Do targets for them. Your Spaced Revision logs will stay untouched unless you use Clear Logs in Settings.`;
+      document.getElementById('clear-syllabus-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('clear-syllabus-cancel-btn').addEventListener('click', () => {
+      document.getElementById('clear-syllabus-modal').classList.add('hidden');
+    });
+
+    document.getElementById('clear-syllabus-confirm-btn').addEventListener('click', () => {
+      const total = classes.length;
+      classes = [];
+      dailyTargets = [];
+      saveData();
+      renderSubjectDropdown();
+      renderTargetTodoList();
+      renderDirectoryClasses();
+      renderSidebarPendingClasses();
+      renderBacklogRevisionSlot();
+      calculateAndRenderEstimatedCompletion();
+      document.getElementById('clear-syllabus-modal').classList.add('hidden');
+      showToast(`Cleared all ${total} syllabus class(es) from Master Directory.`, 'success');
     });
 
     // ================= ALREADY-FINISHED BACKLOG REVISION SLOT =================
@@ -3885,40 +4308,75 @@ widget.presentMedium();`;
     const tourSteps = [
       {
         page: 'todo',
-        title: '1. Welcome to Mindatory (by Loshini Roopkumar)',
-        desc: 'At the top, you always see your live Curriculum Completion date and Exam Countdown. Tap ⚙ Settings anytime to switch Dark/Light mode, set Daily Study Hours, or adjust your Morning Pop-Up window.'
-      },
-      {
-        page: 'directory',
-        title: '2. Master Directory & PDF Upload',
-        desc: 'Start here! Add classes manually, paste a list, or upload a PDF syllabus. Already finished older lectures? Bulk-select them by subject or range (#1–#N) and tap "Mark Already Done" without slotting any watch time.'
-      },
-      {
-        page: 'plan',
-        title: '3. Plan Today & Morning Check-In',
-        desc: 'Pick chapters for today by subject here. During your configured morning hours, an automatic check-in pop-up also appears on first open so you can load Today\'s To-Do in seconds.'
+        targetId: 'open-exam-modal-btn',
+        dock: 'bottom',
+        title: '1. Live Completion & Exam Countdown',
+        desc: 'At the top, Mindatory always shows your live Curriculum Completion date and Exam Countdown. Tap the glowing Exam card anytime to set your exam date and revision buffer.'
       },
       {
         page: 'todo',
-        title: '4. Today\'s To-Do (Home Screen)',
-        desc: 'Your main screen stays distraction-free—just today\'s targets. Tap "Log Session" when you finish a class to record your start/finish time and automatically schedule its spaced revisions.'
+        targetId: 'open-settings-modal-btn',
+        dock: 'bottom',
+        title: '2. Settings (Theme, Hours & Morning Pop-Up)',
+        desc: 'Tap the ⚙ Settings gear at the top right to switch between Dark & Light mode, set your Daily Study Hours, customize your Morning Pop-Up window, or send feedback.'
       },
       {
-        page: 'revision',
-        title: '5. Spaced Revision & Backlog Slot',
-        desc: 'Due chained revisions (+1d, +3d, +5d, +7d, +15d, +30d) appear at the top with Red/Amber/Green recall ratings. Any older classes marked Already Done wait in your dedicated Revision Slot below until you tap "Revised Today".'
+        page: 'todo',
+        targetId: 'bottom-nav-pill',
+        dock: 'top',
+        title: '3. Navigate with the Bottom Pill',
+        desc: 'This floating pill is your main navigator. Tap it right now to open the 5-screen switcher menu (Today\'s To-Do, Spaced Revision, Plan Today, Analytics, and Master Directory)!'
+      },
+      {
+        page: 'directory',
+        targetId: 'dir-mode-file',
+        dock: 'bottom',
+        title: '4. Master Directory & PDF / CSV Upload',
+        desc: 'Switch between Single, PDF / CSV, and Paste here to import your syllabus with class hours. You can also bulk-select older chapters by range (#1–#N) and mark them Already Done.'
+      },
+      {
+        page: 'todo',
+        targetId: 'todo-quick-plan-btn',
+        dock: 'bottom',
+        title: '5. Today\'s To-Do & Quick Pick',
+        desc: 'Your home screen stays distraction-free—just today\'s targets. Tap "+ Pick" (or use the automatic Morning Pop-Up) to add chapters, then tap "Log Session" as you finish each one.'
       },
       {
         page: 'analytics',
-        title: '6. Analytics & Revision Calendar',
-        desc: 'Switch screens anytime using the bottom pill button. Inside Analytics, use the Charts | Calendar toggle to track study hours or jump to any date\'s due revisions.'
+        targetId: 'analytics-subtab-calendar',
+        dock: 'bottom',
+        title: '6. Spaced Revision & Analytics',
+        desc: 'Use the bottom pill to check due Spaced Revisions (+1d to +30d) & your Backlog Slot, or open Analytics and toggle between Charts and Calendar!'
       }
     ];
     let currentTourStep = 0;
 
+    function clearTourSpotlight() {
+      document.querySelectorAll('.tour-spotlight').forEach(el => el.classList.remove('tour-spotlight'));
+    }
+
     function renderTourStep() {
+      clearTourSpotlight();
+      closePageSwitcher();
       const step = tourSteps[currentTourStep];
       switchPage(step.page);
+
+      const modalEl = document.getElementById('app-tour-modal');
+      modalEl.classList.remove('items-start', 'items-end', 'pt-20', 'pb-24');
+      if (step.dock === 'top') {
+        modalEl.classList.add('items-start', 'pt-20');
+      } else {
+        modalEl.classList.add('items-end', 'pb-24');
+      }
+
+      const targetEl = step.targetId ? document.getElementById(step.targetId) : null;
+      if (targetEl) {
+        targetEl.classList.add('tour-spotlight');
+        if (step.targetId !== 'bottom-nav-pill') {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
       document.getElementById('tour-step-badge').textContent = `Step ${currentTourStep + 1} of ${tourSteps.length}`;
       document.getElementById('tour-step-title').textContent = step.title;
       document.getElementById('tour-step-desc').textContent = step.desc;
@@ -3926,14 +4384,14 @@ widget.presentMedium();`;
       const prevBtn = document.getElementById('tour-prev-btn');
       const nextBtn = document.getElementById('tour-next-btn');
       prevBtn.classList.toggle('invisible', currentTourStep === 0);
-      nextBtn.textContent = currentTourStep === tourSteps.length - 1 ? 'Get Started ✓' : 'Next →';
+      nextBtn.textContent = currentTourStep === tourSteps.length - 1 ? 'Finish Tour ✓' : 'Next →';
 
       const dotsEl = document.getElementById('tour-dots');
       dotsEl.innerHTML = '';
       tourSteps.forEach((_, idx) => {
         const dot = document.createElement('span');
         dot.className = idx === currentTourStep
-          ? 'h-1.5 w-5 rounded-full bg-indigo-500 transition-all'
+          ? 'h-1.5 w-5 rounded-full bg-emerald-400 transition-all'
           : 'h-1.5 w-1.5 rounded-full bg-slate-700 transition-all';
         dotsEl.appendChild(dot);
       });
@@ -3941,11 +4399,13 @@ widget.presentMedium();`;
 
     function openAppTour() {
       currentTourStep = 0;
-      renderTourStep();
       document.getElementById('app-tour-modal').classList.remove('hidden');
+      renderTourStep();
     }
 
     function closeAppTour() {
+      clearTourSpotlight();
+      closePageSwitcher();
       localStorage.setItem(STORAGE_KEY_TOUR_DONE, 'true');
       document.getElementById('app-tour-modal').classList.add('hidden');
       switchPage('todo');
@@ -3987,21 +4447,32 @@ widget.presentMedium();`;
     calculateAndRenderEstimatedCompletion();
     applyTheme(localStorage.getItem('hybrid_v13_theme') || 'dark');
     const todayStr = getTodayDateString();
+    const APP_VERSION = '1.4';
+    const APP_WHATS_NEW = 'Added Clear All Syllabus in Master Directory, plus Club / Edit Topics on Spaced Revision to merge multiple days or topics into one same-day revision.';
+    const STORAGE_KEY_APP_VERSION = 'mindatory_last_seen_version';
+
+    document.getElementById('whats-new-dismiss-btn').addEventListener('click', () => {
+      localStorage.setItem(STORAGE_KEY_APP_VERSION, APP_VERSION);
+      document.getElementById('whats-new-banner').classList.add('hidden');
+    });
+
     if (!localStorage.getItem(STORAGE_KEY_TOUR_DONE)) {
+      localStorage.setItem(STORAGE_KEY_APP_VERSION, APP_VERSION);
       openAppTour();
-    } else if (
+    } else {
+      if (localStorage.getItem(STORAGE_KEY_APP_VERSION) !== APP_VERSION) {
+        document.getElementById('whats-new-version-badge').textContent = 'v' + APP_VERSION;
+        document.getElementById('whats-new-text').textContent = APP_WHATS_NEW;
+        document.getElementById('whats-new-banner').classList.remove('hidden');
+      }
+    }
+
+    if (localStorage.getItem(STORAGE_KEY_TOUR_DONE) && 
       localStorage.getItem('hybrid_v13_last_morning_prompt') !== todayStr &&
       isWithinMorningWindow() &&
       classes.some(c => !c.completed)
     ) {
       openMorningPlanner();
-    }
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
     }
   </script>
 </body>
